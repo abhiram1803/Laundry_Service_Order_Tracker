@@ -1,0 +1,7 @@
+Laundry Service Report
+Customers: 4
+Orders: 4
+PENDING orders: 0
+READY orders: 0
+COLLECTED orders: 4
+Collected sales: 3900 rupees
