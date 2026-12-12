@@ -1,47 +1,44 @@
-# 🧺 Laundry Service Order Tracker
+# Laundry Order Management System (LOMS)
 
-A robust, console-based Java application designed to streamline daily operations for a laundry business. Built with a focus on data integrity, strict state management, and defensive programming.
+## 1. Project Description
+The Laundry Order Management System is a Java-based, CLI (Command Line Interface) application built to handle the end-to-end lifecycle of laundry orders. It was developed to demonstrate core software engineering concepts, including relational data integrity, strict state-machine transitions, and resilient file-based persistence.
 
-## 📖 Overview
+## 2. System Rules & Constraints
+The application enforces several strict business rules to ensure data validity:
+*   **Identification:** Customers are identified by unique, auto-incremented IDs. Phone numbers must be exactly 10 digits and are strictly unique across the database.
+*   **Order Quantities:** Orders must contain exactly three service categories (Wash, Dry, Iron). Each category accepts a maximum quantity of 50. An order cannot be placed if all quantities are zero.
+*   **Financials:** Service rates are hardcoded (Wash: ₹50, Dry: ₹30, Iron: ₹20). Total charge is dynamically calculated based on user input.
+*   **State Machine:** Orders are bound to a strict lifecycle: `PENDING` ➔ `READY` ➔ `COLLECTED`. Reversing the state or skipping a step is programmatically blocked.
 
-The Laundry Service Tracker provides a dual-interface system allowing staff to manage customer profiles, generate orders, and track their lifecycle, while enabling customers to view their personal profiles and order statuses. 
+## 3. Technical Stack & Implementation Details
+*   **Language:** Java (Standard Edition)
+*   **Paradigm:** Object-Oriented Programming (OOP)
+*   **Storage:** Plain Text Files (Pipe-delimited `.txt` format)
+*   **User Interface:** Console/Terminal (Scanner class)
 
-The system guarantees data consistency through a text-based persistence layer featuring atomic file writes and in-memory rollbacks to prevent data corruption.
+### Core Technical Highlights:
+*   **Transactional Integrity:** If saving an order or customer to the text file fails (e.g., I/O error), the application automatically performs an in-memory rollback, removing the unsaved entity from the active session to prevent data desynchronization.
+*   **Atomic Writes:** File saves are performed by writing to a temporary `.tmp` file first, then replacing the target file. This prevents data corruption if the application crashes mid-write.
+*   **Strict Parsing:** The `FileManager` performs rigorous validation on startup. If a text file is manually edited and contains bad formatting, missing fields, or duplicate IDs, the system halts and provides the exact line number of the error.
 
-## ✨ Key Features
+## 4. Application Workflow
+1. **Startup:** Loads `customers.txt` and `orders.txt`. Rebuilds internal `HashSets` for IDs and phone numbers to ensure fast lookups.
+2. **Staff Operations:** Register users, create orders, advance order statuses, and generate financial reports.
+3. **Customer Operations:** Secure login via Customer ID to view personal order history and billing details.
+4. **Shutdown:** Gracefully exits, ensuring all previously modified data is safely flushed to disk.
 
-*   **Role-Based Access:** Separate, tailored menus for `Staff` (admin operations) and `Customer` (view-only access).
-*   **Strict Workflow Engine:** Orders follow a strict state machine: `PENDING` → `READY` → `COLLECTED`. Invalid transitions are automatically rejected.
-*   **Automated Billing:** Instantly calculates order totals based on quantities for Wash (₹50), Dry (₹30), and Iron (₹20).
-*   **Smart Validation:** Prevents duplicate customer registration via phone numbers, and ensures quantities stay within allowed limits (0-50).
-*   **Fail-Safe Persistence:** Uses atomic file writes (temp file replacement) and in-memory rollback mechanisms if disk operations fail.
-*   **Business Reporting:** Generates real-time summaries of total sales and order statuses.
-
-## 🏗️ Architecture & OOP Design
-
-The project is structured using clean Object-Oriented principles:
-
-*   **Inheritance & Polymorphism:** An abstract `User` class is extended by `Customer` and `Staff` classes, enforcing a unified `showProfile()` contract.
-*   **Encapsulation:** Defensive copying (e.g., cloning arrays in `LaundryOrder`) and unmodifiable list views prevent external mutation of internal state.
-*   **Separation of Concerns:**
-    *   `Main.java`: Console UI and user interaction.
-    *   `LaundryService.java`: Core business logic, state validation, and rollback handling.
-    *   `FileManager.java`: Disk I/O, parsing, and atomic file operations.
-    *   `LaundryOrder.java` / `Customer.java`: Domain models.
-
-## 📂 Data Persistence Format
-
-Data is stored locally in a `data/` directory using pipe-delimited (`|`) text files:
-
-*   `customers.txt` → `id|name|phone`
-*   `orders.txt` → `id|customerId|washQty,dryQty,ironQty|status`
-*   `report.txt` → Generated summary of business metrics.
-
-## 🚀 How to Run
-
-1.  Ensure you have **Java (JDK 8 or higher)** installed.
-2.  Clone this repository or download the source files.
-3.  Compile the project:
-    ```bash
-    javac *.java
-    
+## 5. Directory Structure
+```text
+/Laundry-Tracker
+ ├── src/
+ │    ├── Main.java            # Console UI & Menu routing
+ │    ├── LaundryService.java  # Core business logic & validation
+ │    ├── FileManager.java     # File I/O & atomic write operations
+ │    ├── LaundryOrder.java    # Order domain model & state logic
+ │    ├── Customer.java        # Customer domain model
+ │    ├── Staff.java           # Staff domain model
+ │    └── User.java            # Abstract base class
+ └── data/
+      ├── customers.txt        # Auto-generated customer database
+      ├── orders.txt           # Auto-generated order database
+      └── report.txt           # Optional generated report
